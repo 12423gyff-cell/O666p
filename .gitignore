@@ -7,5 +7,6 @@ local.properties
 build/
 app/build/
 .build-outputs/
+dist/
 captures/
 *.hprof
