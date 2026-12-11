@@ -30,7 +30,7 @@ fun WallpaperBackdrop(
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize()
         )
-        // Balanced adaptive scrim keeps wallpaper vivid while guaranteeing crisp Arabic legibility
+        // Refined glass scrim: keeps the 2K wallpaper vivid & recognizable while preserving crisp contrast
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -38,17 +38,17 @@ fun WallpaperBackdrop(
                     if (isDark) {
                         Brush.verticalGradient(
                             colors = listOf(
-                                palette.scrimTintDark.copy(alpha = 0.72f),
-                                palette.scrimTintDark.copy(alpha = 0.56f),
-                                palette.scrimTintDark.copy(alpha = 0.80f)
+                                palette.scrimTintDark.copy(alpha = 0.52f),
+                                palette.scrimTintDark.copy(alpha = 0.34f),
+                                palette.scrimTintDark.copy(alpha = 0.62f)
                             )
                         )
                     } else {
                         Brush.verticalGradient(
                             colors = listOf(
-                                palette.scrimTintLight.copy(alpha = 0.80f),
-                                palette.scrimTintLight.copy(alpha = 0.68f),
-                                palette.scrimTintLight.copy(alpha = 0.84f)
+                                palette.scrimTintLight.copy(alpha = 0.58f),
+                                palette.scrimTintLight.copy(alpha = 0.42f),
+                                palette.scrimTintLight.copy(alpha = 0.66f)
                             )
                         )
                     }

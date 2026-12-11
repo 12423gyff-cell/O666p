@@ -2,6 +2,7 @@ package com.example.model
 
 import android.content.Context
 import com.google.gson.Gson
+import com.google.gson.Strictness
 import com.google.gson.stream.JsonReader
 import java.io.StringReader
 
@@ -36,7 +37,7 @@ object QuranRepository {
         try {
             val raw = context.assets.open("quran.json").bufferedReader().use { it.readText() }
             val reader = JsonReader(StringReader(raw))
-            reader.isLenient = true
+            reader.strictness = Strictness.LENIENT
             reader.beginObject()
             while (reader.hasNext()) {
                 val topName = reader.nextName()

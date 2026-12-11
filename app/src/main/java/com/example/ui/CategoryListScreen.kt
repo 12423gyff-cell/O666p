@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.NightsStay
@@ -60,6 +61,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.model.Category
 import com.example.model.QuranRepository
+import com.example.ui.theme.APP_WALLPAPERS
 import com.example.ui.theme.LocalAppPalette
 import com.example.ui.theme.LocalIsDarkTheme
 
@@ -69,6 +71,7 @@ fun CategoryListScreen(
     onSelectCategory: (Category) -> Unit,
     onOpenFavorites: () -> Unit,
     onOpenWallpaperStudio: () -> Unit,
+    onSelectWallpaper: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var searchQuery by rememberSaveable { mutableStateOf("") }
@@ -123,8 +126,8 @@ fun CategoryListScreen(
                             .background(
                                 Brush.verticalGradient(
                                     listOf(
-                                        palette.scrimTintDark.copy(alpha = 0.35f),
-                                        palette.scrimTintDark.copy(alpha = 0.85f)
+                                        palette.scrimTintDark.copy(alpha = 0.28f),
+                                        palette.scrimTintDark.copy(alpha = 0.78f)
                                     )
                                 )
                             )
@@ -202,6 +205,131 @@ fun CategoryListScreen(
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = Color(0xFFE0E5EE)
                             )
+                        }
+                    }
+                }
+            }
+
+            // Live Horizontal Wallpaper Bar (شريط الخلفيات الـ12)
+            item(key = "wallpaper_bar") {
+                Surface(
+                    shape = RoundedCornerShape(22.dp),
+                    color = if (isDark) palette.cardDark else palette.cardLight,
+                    border = BorderStroke(1.dp, palette.accent.copy(alpha = 0.38f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "شريط الخلفيات (${QuranRepository.toArabicDigits(APP_WALLPAPERS.size)})",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Surface(
+                                onClick = onOpenWallpaperStudio,
+                                shape = RoundedCornerShape(50),
+                                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
+                                border = BorderStroke(1.dp, palette.accent.copy(alpha = 0.45f)),
+                                modifier = Modifier.testTag("home_open_studio_pill")
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Palette,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                    Text(
+                                        text = "الألوان والكل",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
+                        }
+
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            contentPadding = PaddingValues(vertical = 2.dp)
+                        ) {
+                            items(APP_WALLPAPERS, key = { "bar_${it.id}" }) { wp ->
+                                val selected = state.selectedWallpaper.id == wp.id
+                                Box(
+                                    modifier = Modifier
+                                        .width(74.dp)
+                                        .height(92.dp)
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .clickable { onSelectWallpaper(wp.id) }
+                                        .testTag("home_wp_bar_${wp.id}")
+                                ) {
+                                    Image(
+                                        painter = painterResource(id = wp.drawableRes),
+                                        contentDescription = wp.arabicName,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .background(
+                                                Brush.verticalGradient(
+                                                    listOf(Color.Transparent, Color(0xBB090D14))
+                                                )
+                                            )
+                                    )
+                                    Surface(
+                                        modifier = Modifier.fillMaxSize(),
+                                        color = Color.Transparent,
+                                        shape = RoundedCornerShape(14.dp),
+                                        border = BorderStroke(
+                                            width = if (selected) 2.2.dp else 1.dp,
+                                            color = if (selected) wp.palette.accent else Color.White.copy(alpha = 0.28f)
+                                        )
+                                    ) {}
+                                    if (selected) {
+                                        Surface(
+                                            shape = CircleShape,
+                                            color = wp.palette.accent,
+                                            modifier = Modifier
+                                                .align(Alignment.TopEnd)
+                                                .padding(5.dp)
+                                                .size(20.dp)
+                                        ) {
+                                            Box(contentAlignment = Alignment.Center) {
+                                                Icon(
+                                                    imageVector = Icons.Default.Check,
+                                                    contentDescription = "محددة",
+                                                    tint = Color(0xFF0E1117),
+                                                    modifier = Modifier.size(12.dp)
+                                                )
+                                            }
+                                        }
+                                    }
+                                    Text(
+                                        text = wp.arabicName,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = Color.White,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier
+                                            .align(Alignment.BottomCenter)
+                                            .padding(horizontal = 4.dp, vertical = 5.dp)
+                                    )
+                                }
+                            }
                         }
                     }
                 }

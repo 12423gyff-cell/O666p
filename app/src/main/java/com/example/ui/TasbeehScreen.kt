@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -34,11 +35,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.LibraryBooks
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Flag
-import androidx.compose.material.icons.filled.LibraryBooks
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -89,7 +90,7 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.model.BeadStyle
 import com.example.model.TasbeehItem
-import com.example.ui.theme.AntiqueGold
+import com.example.ui.theme.LocalAppPalette
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -108,6 +109,11 @@ fun TasbeehScreen(
     BackHandler(onBack = onBack)
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
+    val palette = LocalAppPalette.current
+    val accent = palette.accent
+    val glow = palette.counterGlow
+    val pillBg = palette.surfaceDark.copy(alpha = 0.72f)
+    val cardBg = palette.surfaceDark.copy(alpha = 0.78f)
 
     var showLibrarySheet by remember { mutableStateOf(false) }
     var showTargetDialog by remember { mutableStateOf(false) }
@@ -184,7 +190,7 @@ fun TasbeehScreen(
                 detectTapGestures(onTap = { triggerCount() })
             }
     ) {
-        // Full-bleed luxury cosmic background
+        // Full-bleed luxury cosmic background tinted harmoniously by the active wallpaper palette
         Image(
             painter = painterResource(id = R.drawable.img_tasbeeh_cosmic_bg_1796804012721),
             contentDescription = "خلفية المسبحة",
@@ -197,9 +203,9 @@ fun TasbeehScreen(
                 .background(
                     Brush.verticalGradient(
                         listOf(
-                            Color(0x88060D1E),
-                            Color(0x33081228),
-                            Color(0xAA050A18)
+                            palette.scrimTintDark.copy(alpha = 0.62f),
+                            palette.scrimTintDark.copy(alpha = 0.25f),
+                            palette.scrimTintDark.copy(alpha = 0.72f)
                         )
                     )
                 )
@@ -212,6 +218,8 @@ fun TasbeehScreen(
             tasselBitmap = tasselBitmap,
             slideProgress = beadOffsetAnim.value,
             count = state.tasbeehCount,
+            cordColor = accent,
+            glowColor = glow,
             modifier = Modifier.fillMaxSize()
         )
 
@@ -229,6 +237,8 @@ fun TasbeehScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 FrostedIconPill(
+                    bgColor = pillBg,
+                    borderColor = glow.copy(alpha = 0.55f),
                     onClick = onBack,
                     testTag = "tasbeeh_back_btn"
                 ) {
@@ -241,16 +251,20 @@ fun TasbeehScreen(
 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FrostedIconPill(
+                        bgColor = pillBg,
+                        borderColor = glow.copy(alpha = 0.55f),
                         onClick = onCycleBead,
                         testTag = "tasbeeh_bead_cycle_btn"
                     ) {
                         Icon(
                             imageVector = Icons.Default.AutoAwesome,
                             contentDescription = "تغيير الخرزة (${state.beadStyle.arabicName})",
-                            tint = AntiqueGold
+                            tint = glow
                         )
                     }
                     FrostedIconPill(
+                        bgColor = pillBg,
+                        borderColor = glow.copy(alpha = 0.55f),
                         onClick = onToggleSound,
                         testTag = "tasbeeh_sound_toggle_btn"
                     ) {
@@ -262,16 +276,20 @@ fun TasbeehScreen(
                         )
                     }
                     FrostedIconPill(
+                        bgColor = pillBg,
+                        borderColor = glow.copy(alpha = 0.55f),
                         onClick = { showTargetDialog = true },
                         testTag = "tasbeeh_target_btn"
                     ) {
                         Icon(
                             imageVector = Icons.Default.Flag,
                             contentDescription = "تحديد العدد المستهدف",
-                            tint = AntiqueGold
+                            tint = accent
                         )
                     }
                     FrostedIconPill(
+                        bgColor = pillBg,
+                        borderColor = glow.copy(alpha = 0.55f),
                         onClick = onReset,
                         testTag = "tasbeeh_reset_btn"
                     ) {
@@ -288,8 +306,8 @@ fun TasbeehScreen(
             Surface(
                 onClick = { showLibrarySheet = true },
                 shape = RoundedCornerShape(22.dp),
-                color = Color(0x660B162E),
-                border = BorderStroke(1.dp, AntiqueGold.copy(alpha = 0.55f)),
+                color = cardBg,
+                border = BorderStroke(1.2.dp, glow.copy(alpha = 0.65f)),
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("tasbeeh_zikr_selector_card")
@@ -304,15 +322,15 @@ fun TasbeehScreen(
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Default.LibraryBooks,
+                            imageVector = Icons.AutoMirrored.Filled.LibraryBooks,
                             contentDescription = null,
-                            tint = AntiqueGold,
+                            tint = glow,
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
                             text = currentItem?.title ?: "اختر الذكر من المكتبة",
                             style = MaterialTheme.typography.labelLarge,
-                            color = Color(0xFFF7DF96)
+                            color = palette.primaryDark
                         )
                     }
 
@@ -355,9 +373,9 @@ fun TasbeehScreen(
                 fontWeight = FontWeight.Bold
             )
             Surface(
-                color = Color(0x550B162E),
+                color = pillBg,
                 shape = RoundedCornerShape(50),
-                border = BorderStroke(1.dp, AntiqueGold.copy(alpha = 0.45f))
+                border = BorderStroke(1.2.dp, glow.copy(alpha = 0.65f))
             ) {
                 val targetLabel = if (state.tasbeehTarget > 0) {
                     "الهدف: ${state.tasbeehTarget}  •  ${state.beadStyle.arabicName}"
@@ -367,7 +385,7 @@ fun TasbeehScreen(
                 Text(
                     text = targetLabel,
                     style = MaterialTheme.typography.labelMedium,
-                    color = Color(0xFFF4DC92),
+                    color = palette.primaryDark,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
                 )
             }
@@ -401,7 +419,9 @@ fun TasbeehScreen(
                         listOf(33, 100, 1000).forEach { preset ->
                             OutlinedButton(
                                 onClick = { inputText = preset.toString() },
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 48.dp),
                                 contentPadding = PaddingValues(horizontal = 4.dp)
                             ) {
                                 Text(preset.toString())
@@ -544,7 +564,7 @@ fun TasbeehScreen(
                             else MaterialTheme.colorScheme.surfaceVariant,
                             border = BorderStroke(
                                 width = if (isSelected) 1.5.dp else 1.dp,
-                                color = if (isSelected) AntiqueGold else MaterialTheme.colorScheme.outlineVariant
+                                color = if (isSelected) glow else MaterialTheme.colorScheme.outlineVariant
                             ),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -609,6 +629,8 @@ fun TasbeehScreen(
 
 @Composable
 private fun FrostedIconPill(
+    bgColor: Color,
+    borderColor: Color,
     onClick: () -> Unit,
     testTag: String,
     content: @Composable () -> Unit
@@ -616,8 +638,8 @@ private fun FrostedIconPill(
     Surface(
         onClick = onClick,
         shape = CircleShape,
-        color = Color(0x55091428),
-        border = BorderStroke(1.dp, Color(0x44FFFFFF)),
+        color = bgColor,
+        border = BorderStroke(1.dp, borderColor),
         modifier = Modifier
             .size(48.dp)
             .testTag(testTag)
@@ -635,6 +657,8 @@ private fun MisbahaBeadsCanvas(
     tasselBitmap: ImageBitmap,
     slideProgress: Float,
     count: Int,
+    cordColor: Color,
+    glowColor: Color,
     modifier: Modifier = Modifier
 ) {
     Canvas(modifier = modifier) {
@@ -653,14 +677,14 @@ private fun MisbahaBeadsCanvas(
             return Offset(x, y)
         }
 
-        // Draw golden silk cord
+        // Draw theme-harmonized silk cord
         val cordPath = Path().apply {
             moveTo(p0.x, p0.y)
             quadraticTo(p1.x, p1.y, p2.x, p2.y)
         }
         drawPath(
             path = cordPath,
-            color = Color(0xFFD4AF37).copy(alpha = 0.8f),
+            color = cordColor.copy(alpha = 0.85f),
             style = Stroke(width = 7f, cap = StrokeCap.Round)
         )
 
@@ -692,11 +716,11 @@ private fun MisbahaBeadsCanvas(
             val scale = if (isActiveSlidingBead) 1.08f else 0.96f
             val drawPx = (beadSize * scale).roundToInt()
 
-            // Soft glow behind active bead
+            // Soft palette-matched glow behind active bead
             if (isActiveSlidingBead) {
                 drawCircle(
                     brush = Brush.radialGradient(
-                        colors = listOf(Color(0x66F5D47A), Color.Transparent),
+                        colors = listOf(glowColor.copy(alpha = 0.42f), Color.Transparent),
                         center = center,
                         radius = drawPx * 0.85f
                     ),

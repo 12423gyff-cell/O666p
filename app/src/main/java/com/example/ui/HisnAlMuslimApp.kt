@@ -24,11 +24,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.Book
-import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.VolunteerActivism
 import androidx.compose.material3.CircularProgressIndicator
@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.R
+import com.example.model.BeadStyle
 import com.example.model.Category
 import com.example.ui.theme.HisnAlMuslimTheme
 import com.example.ui.theme.LocalAppPalette
@@ -71,7 +72,7 @@ import com.example.ui.theme.LocalIsDarkTheme
 private enum class MainTab(val title: String, val icon: ImageVector) {
     AZKAR("الأذكار", Icons.Default.Book),
     DUAS("الأدعية", Icons.Default.VolunteerActivism),
-    QURAN("القرآن", Icons.Default.MenuBook),
+    QURAN("القرآن", Icons.AutoMirrored.Filled.MenuBook),
     PRAYER("الصلاة", Icons.Default.AccessTime),
     SETTINGS("الإعدادات", Icons.Default.Settings)
 }
@@ -101,6 +102,7 @@ fun HisnAlMuslimApp(viewModel: HisnViewModel = viewModel()) {
         var selectedCategoryId by rememberSaveable { mutableStateOf<Int?>(null) }
         var overlay by rememberSaveable { mutableStateOf(FullOverlay.NONE) }
         var speedDialExpanded by remember { mutableStateOf(false) }
+        var showWallpaperStudio by rememberSaveable { mutableStateOf(false) }
 
         if (state.isLoading) {
             Box(
@@ -232,10 +234,15 @@ fun HisnAlMuslimApp(viewModel: HisnViewModel = viewModel()) {
                         enter = fadeIn() + scaleIn(),
                         exit = fadeOut() + scaleOut()
                     ) {
+                        val activeBeadRes = when (state.beadStyle) {
+                            BeadStyle.AMBER -> R.drawable.tasbeeh_bead_amber
+                            BeadStyle.GALAXY_CYAN -> R.drawable.tasbeeh_bead_galaxy_cyan
+                            BeadStyle.GALAXY_GOLD -> R.drawable.tasbeeh_bead_galaxy_gold
+                        }
                         CohesiveSpeedDialAction(
                             label = "المسبحة والتسبيح",
                             subtitle = "تسبيح تفاعلي بالخرز",
-                            beadDrawableRes = R.drawable.tasbeeh_bead_amber,
+                            beadDrawableRes = activeBeadRes,
                             icon = null,
                             testTag = "fab_option_tasbeeh",
                             onClick = {
@@ -290,7 +297,8 @@ fun HisnAlMuslimApp(viewModel: HisnViewModel = viewModel()) {
                         state = state,
                         onSelectCategory = { selectedCategoryId = it.id },
                         onOpenFavorites = { overlay = FullOverlay.FAVORITES },
-                        onOpenWallpaperStudio = { currentTab = MainTab.SETTINGS }
+                        onOpenWallpaperStudio = { showWallpaperStudio = true },
+                        onSelectWallpaper = viewModel::selectWallpaper
                     )
 
                     MainTab.DUAS -> PropheticDuasScreen(state = state)
@@ -320,6 +328,15 @@ fun HisnAlMuslimApp(viewModel: HisnViewModel = viewModel()) {
                         onSetHanafiAsr = viewModel::setHanafiAsr
                     )
                 }
+
+                if (showWallpaperStudio) {
+                    WallpaperStudioSheet(
+                        state = state,
+                        onSelectWallpaper = viewModel::selectWallpaper,
+                        onSelectPalette = viewModel::selectPalette,
+                        onDismiss = { showWallpaperStudio = false }
+                    )
+                }
             }
         }
     }
@@ -336,7 +353,7 @@ private fun CohesiveSpeedDialAction(
 ) {
     val palette = LocalAppPalette.current
     val isDark = LocalIsDarkTheme.current
-    val cardBg = if (isDark) palette.surfaceDark.copy(alpha = 0.94f) else palette.cardLight
+    val cardBg = if (isDark) palette.surfaceDark.copy(alpha = 0.95f) else palette.cardLight
     val accent = MaterialTheme.colorScheme.primary
     val medallionBg = if (isDark) palette.counterOuterDark else palette.counterOuterLight
 
@@ -345,9 +362,9 @@ private fun CohesiveSpeedDialAction(
         shape = RoundedCornerShape(22.dp),
         color = cardBg,
         border = BorderStroke(
-            width = 1.3.dp,
+            width = 1.4.dp,
             brush = Brush.horizontalGradient(
-                listOf(accent, palette.accent.copy(alpha = 0.65f))
+                listOf(palette.counterGlow, palette.accent.copy(alpha = 0.75f))
             )
         ),
         shadowElevation = 10.dp,
