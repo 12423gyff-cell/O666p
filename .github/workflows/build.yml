@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -36,9 +36,16 @@ jobs:
         run: |
           set -euo pipefail
           SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
-          mkdir -p "$SDK_DIR/licenses"
           echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+
+          if [ -w "$SDK_DIR" ]; then
+            mkdir -p "$SDK_DIR/.temp" "$SDK_DIR/licenses" "$SDK_DIR/platforms" "$SDK_DIR/build-tools" "$SDK_DIR/platform-tools"
+          elif command -v sudo >/dev/null 2>&1; then
+            sudo mkdir -p "$SDK_DIR/.temp" "$SDK_DIR/licenses" "$SDK_DIR/platforms" "$SDK_DIR/build-tools" "$SDK_DIR/platform-tools"
+            sudo chown "$(id -u):$(id -g)" "$SDK_DIR"
+            sudo chown -R "$(id -u):$(id -g)" "$SDK_DIR/.temp" "$SDK_DIR/licenses" "$SDK_DIR/platforms" "$SDK_DIR/build-tools" "$SDK_DIR/platform-tools"
+          fi
 
           SDKMANAGER=""
           if [ -x "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" ]; then
@@ -49,16 +56,15 @@ jobs:
 
           if [ -z "$SDKMANAGER" ]; then
             echo "Installing Android command-line tools..."
-            mkdir -p "$SDK_DIR/cmdline-tools"
+            TMP_SDK_TOOLS="$HOME/android-cmdline-tools"
+            mkdir -p "$TMP_SDK_TOOLS"
             curl -fsSL "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" -o /tmp/cmdline-tools.zip
-            unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-extract
-            rm -rf "$SDK_DIR/cmdline-tools/latest"
-            mv /tmp/cmdline-extract/cmdline-tools "$SDK_DIR/cmdline-tools/latest"
-            rm -rf /tmp/cmdline-tools.zip /tmp/cmdline-extract
-            SDKMANAGER="$SDK_DIR/cmdline-tools/latest/bin/sdkmanager"
+            unzip -q -o /tmp/cmdline-tools.zip -d "$TMP_SDK_TOOLS"
+            rm -f /tmp/cmdline-tools.zip
+            SDKMANAGER="$TMP_SDK_TOOLS/cmdline-tools/bin/sdkmanager"
+            chmod +x "$SDKMANAGER"
           fi
 
-          chmod +x "$SDKMANAGER"
           (set +o pipefail; yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses >/dev/null 2>&1) || true
 
           if [ ! -d "$SDK_DIR/platforms/android-36" ] || [ ! -d "$SDK_DIR/build-tools/36.0.0" ]; then
@@ -142,3 +148,33 @@ jobs:
           archive: false
           retention-days: 30
           if-no-files-found: error
+
+      - name: Publish Direct Download Link (GitHub Release)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="latest-apk"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              dist/HisnAlMuslim-release.apk \
+              dist/HisnAlMuslim-debug.apk \
+              dist/HisnAlMuslim-release.aab \
+              --clobber
+          else
+            gh release create "$TAG" \
+              dist/HisnAlMuslim-release.apk \
+              dist/HisnAlMuslim-debug.apk \
+              dist/HisnAlMuslim-release.aab \
+              --title "حصن المسلم - أحدث نسخة APK" \
+              --notes "رابط التحميل المباشر لتطبيق حصن المسلم (HisnAlMuslim-release.apk)."
+          fi
+
+          DIRECT_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/HisnAlMuslim-release.apk"
+          {
+            echo ""
+            echo "### رابط التحميل المباشر (APK)"
+            echo "[اضغط هنا لتحميل HisnAlMuslim-release.apk مباشرة](${DIRECT_URL})"
+          } >> "$GITHUB_STEP_SUMMARY"
