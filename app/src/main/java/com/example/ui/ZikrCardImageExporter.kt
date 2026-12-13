@@ -71,10 +71,11 @@ object ZikrCardImageExporter {
             26f, 26f, innerBorder
         )
 
-        val amiriBold = ResourcesCompat.getFont(context, R.font.vesterbro_bold)
+        val uthmaniFont = ResourcesCompat.getFont(context, R.font.quran_font)
+        val amiriBold = uthmaniFont
             ?: ResourcesCompat.getFont(context, R.font.amiri_bold)
             ?: Typeface.DEFAULT_BOLD
-        val amiriReg = ResourcesCompat.getFont(context, R.font.vesterbro_regular)
+        val amiriReg = uthmaniFont
             ?: ResourcesCompat.getFont(context, R.font.amiri_regular)
             ?: Typeface.DEFAULT
 

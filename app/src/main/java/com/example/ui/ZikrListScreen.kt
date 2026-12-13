@@ -37,6 +37,7 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -73,10 +74,14 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.model.QuranRepository
 import com.example.model.Zikr
-import com.example.ui.theme.LocalAppPalette
+import com.example.ui.theme.AntiqueGold
+import com.example.ui.theme.DeepNavy
+import com.example.ui.theme.EmeraldLight
 import com.example.ui.theme.LocalIsDarkTheme
-import com.example.ui.theme.QuranOrnamentFontFamily
-import com.example.ui.theme.QuranGlyphs
+import com.example.ui.theme.NavyElevated
+import com.example.ui.theme.ParchmentCard
+import com.example.ui.theme.ParchmentSurface
+import com.example.ui.theme.WarmGold
 import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -94,148 +99,144 @@ fun ZikrListScreen(
     BackHandler(onBack = onBack)
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
-    val palette = LocalAppPalette.current
     val isDark = LocalIsDarkTheme.current
 
-    WallpaperBackdrop(wallpaper = state.selectedWallpaper) {
-        Scaffold(
-            containerColor = Color.Transparent,
-            topBar = {
-                TopAppBar(
-                    title = {
-                        Text(
-                            text = title,
-                            style = MaterialTheme.typography.titleLarge,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                },
+                navigationIcon = {
+                    IconButton(
+                        onClick = onBack,
+                        modifier = Modifier.testTag("zikr_back_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "رجوع",
+                            tint = MaterialTheme.colorScheme.primary
                         )
-                    },
-                    navigationIcon = {
+                    }
+                },
+                actions = {
+                    if (onResetAll != null) {
                         IconButton(
-                            onClick = onBack,
-                            modifier = Modifier.testTag("zikr_back_button")
+                            onClick = onResetAll,
+                            modifier = Modifier.testTag("zikr_reset_all_button")
                         ) {
                             Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "رجوع",
+                                imageVector = Icons.Default.Refresh,
+                                contentDescription = "إعادة ضبط الباب",
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
-                    },
-                    actions = {
-                        if (onResetAll != null) {
-                            IconButton(
-                                onClick = onResetAll,
-                                modifier = Modifier.testTag("zikr_reset_all_button")
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Refresh,
-                                    contentDescription = "إعادة ضبط الباب",
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = if (isDark) palette.surfaceDark.copy(alpha = 0.94f)
-                        else palette.surfaceLight.copy(alpha = 0.94f),
-                        titleContentColor = MaterialTheme.colorScheme.onSurface
-                    )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    titleContentColor = MaterialTheme.colorScheme.onSurface
                 )
-            }
-        ) { innerPadding ->
-            if (azkar.isEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(innerPadding)
-                        .padding(32.dp),
-                    contentAlignment = Alignment.Center
+            )
+        }
+    ) { innerPadding ->
+        if (azkar.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .padding(32.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(22.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                 ) {
-                    Surface(
-                        shape = RoundedCornerShape(22.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-                    ) {
-                        Text(
-                            text = "لا توجد أذكار محفوظة في هذه القائمة بعد",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(24.dp)
-                        )
-                    }
+                    Text(
+                        text = "لا توجد أذكار محفوظة في هذه القائمة بعد",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(24.dp)
+                    )
                 }
-            } else {
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(innerPadding),
-                    contentPadding = PaddingValues(
-                        start = 16.dp,
-                        end = 16.dp,
-                        top = 14.dp,
-                        bottom = 32.dp
-                    ),
-                    verticalArrangement = Arrangement.spacedBy(18.dp)
-                ) {
-                    itemsIndexed(azkar, key = { idx, z -> "${z.id}_$idx" }) { index, zikr ->
-                        val currentCount = state.progressMap[zikr.id] ?: 0
-                        val isDone = currentCount >= zikr.count
-                        val isFav = state.favoriteIds.contains(zikr.id)
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+                contentPadding = PaddingValues(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = 14.dp,
+                    bottom = 32.dp
+                ),
+                verticalArrangement = Arrangement.spacedBy(18.dp)
+            ) {
+                itemsIndexed(azkar, key = { idx, z -> "${z.id}_$idx" }) { index, zikr ->
+                    val currentCount = state.progressMap[zikr.id] ?: 0
+                    val isDone = currentCount >= zikr.count
+                    val isFav = state.favoriteIds.contains(zikr.id)
 
-                        ZikrLuxuryCard(
-                            orderNumber = index + 1,
-                            totalInChapter = azkar.size,
-                            zikr = zikr,
-                            currentCount = currentCount,
-                            isDone = isDone,
-                            isFavorite = isFav,
-                            fontSizeSp = state.fontSizeSp,
-                            onTapCount = {
-                                if (state.vibrationEnabled) {
-                                    haptic.performHapticFeedback(
-                                        if (currentCount + 1 >= zikr.count) HapticFeedbackType.LongPress
-                                        else HapticFeedbackType.TextHandleMove
-                                    )
-                                }
-                                onIncrement(zikr.id, zikr.count)
-                            },
-                            onReset = { onResetOne(zikr.id) },
-                            onToggleFavorite = { onToggleFavorite(zikr.id) },
-                            onShare = {
-                                val shareBody = buildString {
-                                    appendLine(zikr.category)
-                                    appendLine()
-                                    appendLine(zikr.text)
-                                    if (zikr.hadithSource.isNotBlank()) {
-                                        appendLine()
-                                        appendLine("التخريج: ${zikr.hadithSource}")
-                                    }
-                                }
-                                val intent = Intent(Intent.ACTION_SEND).apply {
-                                    type = "text/plain"
-                                    putExtra(Intent.EXTRA_TEXT, shareBody)
-                                }
-                                context.startActivity(Intent.createChooser(intent, "مشاركة الذكر"))
-                            },
-                            onSaveCard = {
-                                val sub = zikr.hadithSource.ifBlank { zikr.description }
-                                val ok = ZikrCardImageExporter.saveCardToGallery(
-                                    context = context,
-                                    title = zikr.category.ifBlank { title },
-                                    zikrText = zikr.text,
-                                    subtitle = sub,
-                                    isDark = isDark
+                    ZikrLuxuryCard(
+                        orderNumber = index + 1,
+                        totalInChapter = azkar.size,
+                        zikr = zikr,
+                        currentCount = currentCount,
+                        isDone = isDone,
+                        isFavorite = isFav,
+                        fontSizeSp = state.fontSizeSp,
+                        onTapCount = {
+                            if (state.vibrationEnabled) {
+                                haptic.performHapticFeedback(
+                                    if (currentCount + 1 >= zikr.count) HapticFeedbackType.LongPress
+                                    else HapticFeedbackType.TextHandleMove
                                 )
-                                Toast.makeText(
-                                    context,
-                                    if (ok) R.string.card_saved_success else R.string.card_saved_error,
-                                    Toast.LENGTH_SHORT
-                                ).show()
                             }
-                        )
-                    }
+                            onIncrement(zikr.id, zikr.count)
+                        },
+                        onReset = { onResetOne(zikr.id) },
+                        onToggleFavorite = { onToggleFavorite(zikr.id) },
+                        onShare = {
+                            val shareBody = buildString {
+                                appendLine(zikr.category)
+                                appendLine()
+                                appendLine(zikr.text)
+                                if (zikr.hadithSource.isNotBlank()) {
+                                    appendLine()
+                                    appendLine("التخريج: ${zikr.hadithSource}")
+                                }
+                            }
+                            val intent = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_TEXT, shareBody)
+                            }
+                            context.startActivity(Intent.createChooser(intent, "مشاركة الذكر"))
+                        },
+                        onSaveCard = {
+                            val sub = zikr.hadithSource.ifBlank { zikr.description }
+                            val ok = ZikrCardImageExporter.saveCardToGallery(
+                                context = context,
+                                title = zikr.category.ifBlank { title },
+                                zikrText = zikr.text,
+                                subtitle = sub,
+                                isDark = isDark
+                            )
+                            Toast.makeText(
+                                context,
+                                if (ok) R.string.card_saved_success else R.string.card_saved_error,
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    )
                 }
             }
         }
@@ -257,9 +258,7 @@ private fun ZikrLuxuryCard(
     onShare: () -> Unit,
     onSaveCard: () -> Unit
 ) {
-    val palette = LocalAppPalette.current
     val isDark = LocalIsDarkTheme.current
-    val accent = palette.accent
     val primary = MaterialTheme.colorScheme.primary
     val remaining = (zikr.count - currentCount).coerceAtLeast(0)
     val progress = (currentCount.toFloat() / zikr.count.coerceAtLeast(1)).coerceIn(0f, 1f)
@@ -270,11 +269,11 @@ private fun ZikrLuxuryCard(
             .testTag("zikr_card_${zikr.id}"),
         shape = RoundedCornerShape(26.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (isDark) palette.cardDark else palette.cardLight
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
         ),
         border = BorderStroke(
             width = if (isDone) 1.8.dp else 1.2.dp,
-            color = if (isDone) palette.secondaryDark else accent.copy(alpha = 0.55f)
+            color = if (isDone) EmeraldLight else AntiqueGold.copy(alpha = 0.45f)
         )
     ) {
         Column(
@@ -291,7 +290,7 @@ private fun ZikrLuxuryCard(
             ) {
                 Surface(
                     shape = RoundedCornerShape(50),
-                    color = primary.copy(alpha = 0.16f),
+                    color = primary.copy(alpha = 0.14f),
                     border = BorderStroke(1.dp, primary.copy(alpha = 0.35f))
                 ) {
                     Text(
@@ -330,20 +329,34 @@ private fun ZikrLuxuryCard(
                         Icon(
                             imageVector = if (isFavorite) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
                             contentDescription = "المفضلة",
-                            tint = if (isFavorite) accent else MaterialTheme.colorScheme.onSurfaceVariant
+                            tint = if (isFavorite) AntiqueGold else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
             }
 
-            // Subtle Islamic ornament divider
-            Text(
-                text = QuranGlyphs.ROSETTE_DIVIDER,
-                fontFamily = QuranOrnamentFontFamily,
-                fontSize = 20.sp,
-                color = accent.copy(alpha = 0.7f),
-                modifier = Modifier.padding(top = 4.dp, bottom = 6.dp)
-            )
+            // Subtle royal gold divider
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                HorizontalDivider(
+                    modifier = Modifier.weight(1f),
+                    color = AntiqueGold.copy(alpha = 0.28f)
+                )
+                Text(
+                    text = "  ✦  ",
+                    color = AntiqueGold.copy(alpha = 0.8f),
+                    style = MaterialTheme.typography.labelMedium
+                )
+                HorizontalDivider(
+                    modifier = Modifier.weight(1f),
+                    color = AntiqueGold.copy(alpha = 0.28f)
+                )
+            }
 
             // Main Zikr Text (tappable to count)
             Text(
@@ -361,7 +374,7 @@ private fun ZikrLuxuryCard(
                     .padding(vertical = 8.dp, horizontal = 6.dp)
             )
 
-            // Fixed Full-Width Hadith Grading / Takhrij Box (Zero vertical squeezing!)
+            // Full-Width Hadith Grading / Takhrij Box
             val hasDetails = zikr.description.isNotBlank() ||
                 zikr.hadithSource.isNotBlank() ||
                 zikr.hadithGrading.isNotBlank() ||
@@ -371,9 +384,8 @@ private fun ZikrLuxuryCard(
                 Spacer(modifier = Modifier.height(14.dp))
                 Surface(
                     shape = RoundedCornerShape(18.dp),
-                    color = if (isDark) palette.surfaceDark.copy(alpha = 0.65f)
-                    else palette.surfaceLight.copy(alpha = 0.85f),
-                    border = BorderStroke(1.dp, accent.copy(alpha = 0.35f)),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, AntiqueGold.copy(alpha = 0.30f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -391,14 +403,14 @@ private fun ZikrLuxuryCard(
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.MenuBook,
                                     contentDescription = null,
-                                    tint = accent,
+                                    tint = AntiqueGold,
                                     modifier = Modifier.size(18.dp)
                                 )
                                 if (zikr.hadithGrading.isNotBlank()) {
                                     Surface(
                                         shape = RoundedCornerShape(50),
-                                        color = accent.copy(alpha = 0.16f),
-                                        border = BorderStroke(1.dp, accent.copy(alpha = 0.45f))
+                                        color = AntiqueGold.copy(alpha = 0.16f),
+                                        border = BorderStroke(1.dp, AntiqueGold.copy(alpha = 0.45f))
                                     ) {
                                         Text(
                                             text = zikr.hadithGrading,
@@ -444,17 +456,16 @@ private fun ZikrLuxuryCard(
 
             Spacer(modifier = Modifier.height(18.dp))
 
-            // Adaptive Wallpaper-Colored Luxury Squircle + Circular Ring Counter & Reset Button
+            // Royal Circular Progress Counter & Reset Button
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Spacer placeholder on the right to keep counter centered visually
                 Spacer(modifier = Modifier.size(52.dp))
                 Spacer(modifier = Modifier.width(16.dp))
 
-                AdaptiveZikrCounterButton(
+                RoyalZikrCounterButton(
                     remaining = remaining,
                     progress = progress,
                     isDone = isDone,
@@ -464,13 +475,11 @@ private fun ZikrLuxuryCard(
 
                 Spacer(modifier = Modifier.width(16.dp))
 
-                // Matching Wallpaper-Adapted Reset Button
                 Surface(
                     onClick = onReset,
                     shape = RoundedCornerShape(16.dp),
-                    color = if (isDark) palette.counterOuterDark.copy(alpha = 0.9f)
-                    else palette.counterOuterLight,
-                    border = BorderStroke(1.2.dp, palette.counterGlow.copy(alpha = 0.55f)),
+                    color = if (isDark) NavyElevated else ParchmentSurface,
+                    border = BorderStroke(1.2.dp, AntiqueGold.copy(alpha = 0.45f)),
                     modifier = Modifier
                         .size(52.dp)
                         .testTag("zikr_reset_${zikr.id}")
@@ -488,14 +497,14 @@ private fun ZikrLuxuryCard(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Clean Completion Status Pill (Zero overlap!)
+            // Completion Status Pill
             Surface(
                 shape = RoundedCornerShape(50),
-                color = if (isDone) palette.counterGlow.copy(alpha = 0.22f)
+                color = if (isDone) EmeraldLight.copy(alpha = 0.20f)
                 else primary.copy(alpha = 0.14f),
                 border = BorderStroke(
                     1.dp,
-                    if (isDone) palette.counterGlow else primary.copy(alpha = 0.4f)
+                    if (isDone) EmeraldLight else primary.copy(alpha = 0.4f)
                 )
             ) {
                 Text(
@@ -505,7 +514,7 @@ private fun ZikrLuxuryCard(
                         "المنجز: ${QuranRepository.toArabicDigits(currentCount)} من ${QuranRepository.toArabicDigits(zikr.count)}"
                     },
                     style = MaterialTheme.typography.labelLarge,
-                    color = if (isDone) palette.counterGlow else primary,
+                    color = if (isDone) EmeraldLight else primary,
                     modifier = Modifier.padding(horizontal = 18.dp, vertical = 6.dp)
                 )
             }
@@ -514,18 +523,18 @@ private fun ZikrLuxuryCard(
 }
 
 @Composable
-private fun AdaptiveZikrCounterButton(
+private fun RoyalZikrCounterButton(
     remaining: Int,
     progress: Float,
     isDone: Boolean,
     zikrId: Int,
     onTap: () -> Unit
 ) {
-    val palette = LocalAppPalette.current
     val isDark = LocalIsDarkTheme.current
-    val ringColor = if (isDone) palette.secondaryDark else palette.counterGlow
-    val outerBg = if (isDark) palette.counterOuterDark else palette.counterOuterLight
-    val innerBg = if (isDark) palette.surfaceDark else palette.cardLight
+    val primary = MaterialTheme.colorScheme.primary
+    val ringColor = if (isDone) EmeraldLight else primary
+    val outerBg = if (isDark) NavyElevated else ParchmentSurface
+    val innerBg = if (isDark) DeepNavy else ParchmentCard
 
     var pressedPulse by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(
@@ -559,7 +568,7 @@ private fun AdaptiveZikrCounterButton(
         border = BorderStroke(
             width = 1.8.dp,
             brush = Brush.linearGradient(
-                listOf(ringColor, palette.accent.copy(alpha = 0.55f), ringColor)
+                listOf(ringColor, WarmGold.copy(alpha = 0.65f), ringColor)
             )
         ),
         shadowElevation = 8.dp,
@@ -574,7 +583,7 @@ private fun AdaptiveZikrCounterButton(
                 .background(
                     Brush.radialGradient(
                         listOf(
-                            ringColor.copy(alpha = if (isDark) 0.24f else 0.16f),
+                            ringColor.copy(alpha = if (isDark) 0.22f else 0.14f),
                             Color.Transparent
                         )
                     )
@@ -586,15 +595,13 @@ private fun AdaptiveZikrCounterButton(
                 val inset = strokeWidth / 2f + 2f
                 val arcSize = Size(size.width - inset * 2, size.height - inset * 2)
 
-                // Soft inner circle dial fill
                 drawCircle(
                     color = innerBg,
                     radius = (size.minDimension / 2f) - strokeWidth - 2f
                 )
 
-                // Track ring
                 drawArc(
-                    color = ringColor.copy(alpha = 0.24f),
+                    color = ringColor.copy(alpha = 0.22f),
                     startAngle = -90f,
                     sweepAngle = 360f,
                     useCenter = false,
@@ -603,10 +610,9 @@ private fun AdaptiveZikrCounterButton(
                     style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
                 )
 
-                // Dynamic progress ring
                 drawArc(
                     brush = Brush.sweepGradient(
-                        listOf(ringColor, palette.accent, ringColor)
+                        listOf(ringColor, AntiqueGold, ringColor)
                     ),
                     startAngle = -90f,
                     sweepAngle = 360f * animatedProgress,

@@ -12,58 +12,58 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 
-val LocalAppPalette = staticCompositionLocalOf { APP_WALLPAPERS.first().palette }
 val LocalIsDarkTheme = staticCompositionLocalOf { true }
+val LocalColorHarmony = staticCompositionLocalOf { AppColorHarmony.ROYAL_NAVY_GOLD }
 
 @Composable
 fun HisnAlMuslimTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    palette: AppPalette = APP_WALLPAPERS.first().palette,
-    fontOption: AppFontOption = AppFontOption.VESTERBRO,
+    colorHarmony: AppColorHarmony = AppColorHarmony.ROYAL_NAVY_GOLD,
+    fontOption: AppFontOption = AppFontOption.UTHMANI,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = remember(darkTheme, palette) {
+    val colorScheme = remember(darkTheme, colorHarmony) {
         if (darkTheme) {
             darkColorScheme(
-                primary = palette.primaryDark,
-                onPrimary = Color(0xFF0E1117),
-                primaryContainer = palette.counterOuterDark,
-                onPrimaryContainer = palette.primaryDark,
-                secondary = palette.secondaryDark,
-                onSecondary = Color(0xFF0E1117),
-                secondaryContainer = palette.counterOuterDark.copy(alpha = 0.85f),
-                onSecondaryContainer = palette.secondaryDark,
-                tertiary = palette.accent,
-                onTertiary = Color(0xFF0E1117),
-                background = palette.surfaceDark,
+                primary = colorHarmony.primaryDark,
+                onPrimary = DeepNavy,
+                primaryContainer = NavyElevated,
+                onPrimaryContainer = colorHarmony.primaryDark,
+                secondary = EmeraldLight,
+                onSecondary = DeepNavy,
+                secondaryContainer = NavyCard,
+                onSecondaryContainer = WarmGold,
+                tertiary = colorHarmony.accent,
+                onTertiary = DeepNavy,
+                background = DeepNavy,
                 onBackground = SoftCreamText,
-                surface = palette.surfaceDark,
+                surface = NavySurface,
                 onSurface = SoftCreamText,
-                surfaceVariant = palette.cardDark,
-                onSurfaceVariant = Color(0xFFC4CCD9),
-                outline = palette.accent.copy(alpha = 0.45f),
-                outlineVariant = palette.primaryDark.copy(alpha = 0.24f)
+                surfaceVariant = NavyCard,
+                onSurfaceVariant = SoftSlateText,
+                outline = colorHarmony.accent.copy(alpha = 0.42f),
+                outlineVariant = NavyElevated
             )
         } else {
             lightColorScheme(
-                primary = palette.primaryLight,
+                primary = colorHarmony.primaryLight,
                 onPrimary = Color.White,
-                primaryContainer = palette.counterOuterLight,
-                onPrimaryContainer = palette.primaryLight,
-                secondary = palette.secondaryLight,
+                primaryContainer = Color(0xFFEAE1CE),
+                onPrimaryContainer = colorHarmony.primaryLight,
+                secondary = EmeraldAccent,
                 onSecondary = Color.White,
-                secondaryContainer = palette.counterOuterLight,
-                onSecondaryContainer = palette.secondaryLight,
-                tertiary = palette.accent,
+                secondaryContainer = ParchmentSurface,
+                onSecondaryContainer = InkEspresso,
+                tertiary = colorHarmony.accent,
                 onTertiary = Color.White,
-                background = palette.surfaceLight,
+                background = ParchmentCream,
                 onBackground = InkEspresso,
-                surface = palette.surfaceLight,
+                surface = ParchmentSurface,
                 onSurface = InkEspresso,
-                surfaceVariant = palette.cardLight,
+                surfaceVariant = ParchmentCard,
                 onSurfaceVariant = InkMuted,
-                outline = palette.primaryLight.copy(alpha = 0.35f),
-                outlineVariant = palette.primaryLight.copy(alpha = 0.16f)
+                outline = colorHarmony.primaryLight.copy(alpha = 0.30f),
+                outlineVariant = Color(0xFFE3D9C5)
             )
         }
     }
@@ -72,8 +72,8 @@ fun HisnAlMuslimTheme(
 
     CompositionLocalProvider(
         LocalLayoutDirection provides LayoutDirection.Rtl,
-        LocalAppPalette provides palette,
-        LocalIsDarkTheme provides darkTheme
+        LocalIsDarkTheme provides darkTheme,
+        LocalColorHarmony provides colorHarmony
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

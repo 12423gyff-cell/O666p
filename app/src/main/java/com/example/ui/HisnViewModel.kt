@@ -22,13 +22,8 @@ import com.example.prayer.CalculationMethodOption
 import com.example.prayer.CityPreset
 import com.example.prayer.DailyPrayerSchedule
 import com.example.prayer.PrayerCalculator
-import com.example.ui.theme.APP_WALLPAPERS
 import com.example.ui.theme.AppColorHarmony
 import com.example.ui.theme.AppFontOption
-import com.example.ui.theme.AppPalette
-import com.example.ui.theme.AppWallpaper
-import com.example.ui.theme.findWallpaper
-import com.example.ui.theme.resolveActivePalette
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -54,11 +49,8 @@ data class MainAppState(
     val tasbeehSoundEnabled: Boolean = true,
     val targetReachedTrigger: Int = 0,
     val themeMode: String = "dark",
-    val selectedWallpaper: AppWallpaper = APP_WALLPAPERS.first(),
-    val selectedPaletteId: String = "auto",
-    val activePalette: AppPalette = APP_WALLPAPERS.first().palette,
     val colorHarmony: AppColorHarmony = AppColorHarmony.ROYAL_NAVY_GOLD,
-    val fontOption: AppFontOption = AppFontOption.VESTERBRO,
+    val fontOption: AppFontOption = AppFontOption.UTHMANI,
     val fontSizeSp: Float = 22f,
     val vibrationEnabled: Boolean = true,
     val cityName: String = "مكة المكرمة",
@@ -131,12 +123,6 @@ class HisnViewModel(application: Application) : AndroidViewModel(application) {
                 beadStyle = BeadStyle.fromId(settings.selectedBeadStyleId),
                 tasbeehSoundEnabled = settings.tasbeehSoundEnabled,
                 themeMode = settings.themeMode,
-                selectedWallpaper = findWallpaper(settings.selectedWallpaperId),
-                selectedPaletteId = settings.selectedPaletteId,
-                activePalette = resolveActivePalette(
-                    settings.selectedWallpaperId,
-                    settings.selectedPaletteId
-                ),
                 colorHarmony = AppColorHarmony.entries.firstOrNull { it.id == settings.colorHarmonyId }
                     ?: AppColorHarmony.ROYAL_NAVY_GOLD,
                 fontOption = AppFontOption.fromId(settings.fontOptionId),
@@ -338,29 +324,6 @@ class HisnViewModel(application: Application) : AndroidViewModel(application) {
     fun setThemeMode(mode: String) {
         settings.themeMode = mode
         _state.update { it.copy(themeMode = mode) }
-    }
-
-    fun selectWallpaper(wallpaperId: String) {
-        settings.selectedWallpaperId = wallpaperId
-        val wp = findWallpaper(wallpaperId)
-        val palette = resolveActivePalette(wallpaperId, _state.value.selectedPaletteId)
-        _state.update {
-            it.copy(
-                selectedWallpaper = wp,
-                activePalette = palette
-            )
-        }
-    }
-
-    fun selectPalette(paletteId: String) {
-        settings.selectedPaletteId = paletteId
-        val palette = resolveActivePalette(_state.value.selectedWallpaper.id, paletteId)
-        _state.update {
-            it.copy(
-                selectedPaletteId = paletteId,
-                activePalette = palette
-            )
-        }
     }
 
     fun setColorHarmony(harmony: AppColorHarmony) {

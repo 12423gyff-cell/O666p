@@ -53,7 +53,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
@@ -65,9 +64,14 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.R
 import com.example.model.BeadStyle
 import com.example.model.Category
+import com.example.ui.theme.AntiqueGold
+import com.example.ui.theme.DeepNavy
 import com.example.ui.theme.HisnAlMuslimTheme
-import com.example.ui.theme.LocalAppPalette
 import com.example.ui.theme.LocalIsDarkTheme
+import com.example.ui.theme.NavyElevated
+import com.example.ui.theme.ParchmentCard
+import com.example.ui.theme.ParchmentSurface
+import com.example.ui.theme.WarmGold
 
 private enum class MainTab(val title: String, val icon: ImageVector) {
     AZKAR("الأذكار", Icons.Default.Book),
@@ -95,14 +99,13 @@ fun HisnAlMuslimApp(viewModel: HisnViewModel = viewModel()) {
 
     HisnAlMuslimTheme(
         darkTheme = darkTheme,
-        palette = state.activePalette,
+        colorHarmony = state.colorHarmony,
         fontOption = state.fontOption
     ) {
         var currentTab by rememberSaveable { mutableStateOf(MainTab.AZKAR) }
         var selectedCategoryId by rememberSaveable { mutableStateOf<Int?>(null) }
         var overlay by rememberSaveable { mutableStateOf(FullOverlay.NONE) }
         var speedDialExpanded by remember { mutableStateOf(false) }
-        var showWallpaperStudio by rememberSaveable { mutableStateOf(false) }
 
         if (state.isLoading) {
             Box(
@@ -181,15 +184,11 @@ fun HisnAlMuslimApp(viewModel: HisnViewModel = viewModel()) {
             return@HisnAlMuslimTheme
         }
 
-        val palette = LocalAppPalette.current
-        val isDark = LocalIsDarkTheme.current
-
         Scaffold(
             contentWindowInsets = WindowInsets.navigationBars,
             bottomBar = {
                 NavigationBar(
-                    containerColor = if (isDark) palette.surfaceDark.copy(alpha = 0.96f)
-                    else palette.surfaceLight.copy(alpha = 0.96f),
+                    containerColor = MaterialTheme.colorScheme.surface,
                     tonalElevation = 4.dp
                 ) {
                     MainTab.entries.forEach { tab ->
@@ -220,7 +219,6 @@ fun HisnAlMuslimApp(viewModel: HisnViewModel = viewModel()) {
                 }
             },
             floatingActionButton = {
-                // Cohesive Theme-Matched Floating Speed-Dial '+' FAB
                 val fabRotation by animateFloatAsState(
                     targetValue = if (speedDialExpanded) 45f else 0f,
                     label = "fab_rotation"
@@ -296,9 +294,7 @@ fun HisnAlMuslimApp(viewModel: HisnViewModel = viewModel()) {
                     MainTab.AZKAR -> CategoryListScreen(
                         state = state,
                         onSelectCategory = { selectedCategoryId = it.id },
-                        onOpenFavorites = { overlay = FullOverlay.FAVORITES },
-                        onOpenWallpaperStudio = { showWallpaperStudio = true },
-                        onSelectWallpaper = viewModel::selectWallpaper
+                        onOpenFavorites = { overlay = FullOverlay.FAVORITES }
                     )
 
                     MainTab.DUAS -> PropheticDuasScreen(state = state)
@@ -319,22 +315,12 @@ fun HisnAlMuslimApp(viewModel: HisnViewModel = viewModel()) {
                     MainTab.SETTINGS -> SettingsScreen(
                         state = state,
                         onSetThemeMode = viewModel::setThemeMode,
-                        onSelectWallpaper = viewModel::selectWallpaper,
-                        onSelectPalette = viewModel::selectPalette,
+                        onSetColorHarmony = viewModel::setColorHarmony,
                         onSetFontOption = viewModel::setFontOption,
                         onSetFontSize = viewModel::setFontSize,
                         onSetVibration = viewModel::setVibrationEnabled,
                         onSetCalcMethod = viewModel::setCalculationMethod,
                         onSetHanafiAsr = viewModel::setHanafiAsr
-                    )
-                }
-
-                if (showWallpaperStudio) {
-                    WallpaperStudioSheet(
-                        state = state,
-                        onSelectWallpaper = viewModel::selectWallpaper,
-                        onSelectPalette = viewModel::selectPalette,
-                        onDismiss = { showWallpaperStudio = false }
                     )
                 }
             }
@@ -351,11 +337,10 @@ private fun CohesiveSpeedDialAction(
     testTag: String,
     onClick: () -> Unit
 ) {
-    val palette = LocalAppPalette.current
     val isDark = LocalIsDarkTheme.current
-    val cardBg = if (isDark) palette.surfaceDark.copy(alpha = 0.95f) else palette.cardLight
+    val cardBg = if (isDark) NavyElevated else ParchmentCard
+    val medallionBg = if (isDark) DeepNavy else ParchmentSurface
     val accent = MaterialTheme.colorScheme.primary
-    val medallionBg = if (isDark) palette.counterOuterDark else palette.counterOuterLight
 
     Surface(
         onClick = onClick,
@@ -364,7 +349,7 @@ private fun CohesiveSpeedDialAction(
         border = BorderStroke(
             width = 1.4.dp,
             brush = Brush.horizontalGradient(
-                listOf(palette.counterGlow, palette.accent.copy(alpha = 0.75f))
+                listOf(WarmGold, AntiqueGold.copy(alpha = 0.75f))
             )
         ),
         shadowElevation = 10.dp,

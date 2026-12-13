@@ -10,14 +10,12 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -26,7 +24,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -64,7 +61,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -90,9 +86,15 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.model.BeadStyle
 import com.example.model.TasbeehItem
-import com.example.ui.theme.LocalAppPalette
+import com.example.ui.theme.AntiqueGold
+import com.example.ui.theme.WarmGold
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+
+private val CosmicPillBg = Color(0x55091428)
+private val CosmicCardBg = Color(0x66091428)
+private val CosmicBorder = Color(0x44FFFFFF)
+private val CosmicGoldHalo = Color(0x66F5D47A)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -109,11 +111,6 @@ fun TasbeehScreen(
     BackHandler(onBack = onBack)
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
-    val palette = LocalAppPalette.current
-    val accent = palette.accent
-    val glow = palette.counterGlow
-    val pillBg = palette.surfaceDark.copy(alpha = 0.72f)
-    val cardBg = palette.surfaceDark.copy(alpha = 0.78f)
 
     var showLibrarySheet by remember { mutableStateOf(false) }
     var showTargetDialog by remember { mutableStateOf(false) }
@@ -190,7 +187,7 @@ fun TasbeehScreen(
                 detectTapGestures(onTap = { triggerCount() })
             }
     ) {
-        // Full-bleed luxury cosmic background tinted harmoniously by the active wallpaper palette
+        // Full-bleed luxury cosmic background
         Image(
             painter = painterResource(id = R.drawable.img_tasbeeh_cosmic_bg_1796804012721),
             contentDescription = "خلفية المسبحة",
@@ -203,9 +200,9 @@ fun TasbeehScreen(
                 .background(
                     Brush.verticalGradient(
                         listOf(
-                            palette.scrimTintDark.copy(alpha = 0.62f),
-                            palette.scrimTintDark.copy(alpha = 0.25f),
-                            palette.scrimTintDark.copy(alpha = 0.72f)
+                            Color(0x88040B1A),
+                            Color(0x33040B1A),
+                            Color(0xAA040B1A)
                         )
                     )
                 )
@@ -218,12 +215,10 @@ fun TasbeehScreen(
             tasselBitmap = tasselBitmap,
             slideProgress = beadOffsetAnim.value,
             count = state.tasbeehCount,
-            cordColor = accent,
-            glowColor = glow,
             modifier = Modifier.fillMaxSize()
         )
 
-        // Top translucent utility bar + Zikr Card (clean, no overlap with beads/tassel)
+        // Top translucent utility bar + Zikr Card
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -237,8 +232,6 @@ fun TasbeehScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 FrostedIconPill(
-                    bgColor = pillBg,
-                    borderColor = glow.copy(alpha = 0.55f),
                     onClick = onBack,
                     testTag = "tasbeeh_back_btn"
                 ) {
@@ -251,20 +244,16 @@ fun TasbeehScreen(
 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FrostedIconPill(
-                        bgColor = pillBg,
-                        borderColor = glow.copy(alpha = 0.55f),
                         onClick = onCycleBead,
                         testTag = "tasbeeh_bead_cycle_btn"
                     ) {
                         Icon(
                             imageVector = Icons.Default.AutoAwesome,
                             contentDescription = "تغيير الخرزة (${state.beadStyle.arabicName})",
-                            tint = glow
+                            tint = WarmGold
                         )
                     }
                     FrostedIconPill(
-                        bgColor = pillBg,
-                        borderColor = glow.copy(alpha = 0.55f),
                         onClick = onToggleSound,
                         testTag = "tasbeeh_sound_toggle_btn"
                     ) {
@@ -276,20 +265,16 @@ fun TasbeehScreen(
                         )
                     }
                     FrostedIconPill(
-                        bgColor = pillBg,
-                        borderColor = glow.copy(alpha = 0.55f),
                         onClick = { showTargetDialog = true },
                         testTag = "tasbeeh_target_btn"
                     ) {
                         Icon(
                             imageVector = Icons.Default.Flag,
                             contentDescription = "تحديد العدد المستهدف",
-                            tint = accent
+                            tint = AntiqueGold
                         )
                     }
                     FrostedIconPill(
-                        bgColor = pillBg,
-                        borderColor = glow.copy(alpha = 0.55f),
                         onClick = onReset,
                         testTag = "tasbeeh_reset_btn"
                     ) {
@@ -302,12 +287,12 @@ fun TasbeehScreen(
                 }
             }
 
-            // Frosted Zikr Card — Tapping opens full Tasbeeh Library!
+            // Frosted Zikr Card — Tapping opens full Tasbeeh Library
             Surface(
                 onClick = { showLibrarySheet = true },
                 shape = RoundedCornerShape(22.dp),
-                color = cardBg,
-                border = BorderStroke(1.2.dp, glow.copy(alpha = 0.65f)),
+                color = CosmicCardBg,
+                border = BorderStroke(1.2.dp, AntiqueGold.copy(alpha = 0.6f)),
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("tasbeeh_zikr_selector_card")
@@ -324,13 +309,13 @@ fun TasbeehScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.LibraryBooks,
                             contentDescription = null,
-                            tint = glow,
+                            tint = WarmGold,
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
                             text = currentItem?.title ?: "اختر الذكر من المكتبة",
                             style = MaterialTheme.typography.labelLarge,
-                            color = palette.primaryDark
+                            color = WarmGold
                         )
                     }
 
@@ -358,7 +343,7 @@ fun TasbeehScreen(
             }
         }
 
-        // Clean bottom counter readout (positioned safely above navigation bar)
+        // Clean bottom counter readout
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
@@ -373,9 +358,9 @@ fun TasbeehScreen(
                 fontWeight = FontWeight.Bold
             )
             Surface(
-                color = pillBg,
+                color = CosmicPillBg,
                 shape = RoundedCornerShape(50),
-                border = BorderStroke(1.2.dp, glow.copy(alpha = 0.65f))
+                border = BorderStroke(1.2.dp, AntiqueGold.copy(alpha = 0.65f))
             ) {
                 val targetLabel = if (state.tasbeehTarget > 0) {
                     "الهدف: ${state.tasbeehTarget}  •  ${state.beadStyle.arabicName}"
@@ -385,14 +370,14 @@ fun TasbeehScreen(
                 Text(
                     text = targetLabel,
                     style = MaterialTheme.typography.labelMedium,
-                    color = palette.primaryDark,
+                    color = WarmGold,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
                 )
             }
         }
     }
 
-    // Custom Target Dialog (user can type any number like 1000, choose Sunnah count, or Open)
+    // Custom Target Dialog
     if (showTargetDialog) {
         var inputText by remember {
             mutableStateOf(if (state.tasbeehTarget > 0) state.tasbeehTarget.toString() else "")
@@ -556,7 +541,7 @@ fun TasbeehScreen(
                         val isSelected = item.id == currentItem?.id
                         Surface(
                             onClick = {
-                                onSelectTasbeeh(item, true) // Open counter by default per user answer
+                                onSelectTasbeeh(item, true)
                                 showLibrarySheet = false
                             },
                             shape = RoundedCornerShape(18.dp),
@@ -564,7 +549,7 @@ fun TasbeehScreen(
                             else MaterialTheme.colorScheme.surfaceVariant,
                             border = BorderStroke(
                                 width = if (isSelected) 1.5.dp else 1.dp,
-                                color = if (isSelected) glow else MaterialTheme.colorScheme.outlineVariant
+                                color = if (isSelected) AntiqueGold else MaterialTheme.colorScheme.outlineVariant
                             ),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -629,8 +614,6 @@ fun TasbeehScreen(
 
 @Composable
 private fun FrostedIconPill(
-    bgColor: Color,
-    borderColor: Color,
     onClick: () -> Unit,
     testTag: String,
     content: @Composable () -> Unit
@@ -638,8 +621,8 @@ private fun FrostedIconPill(
     Surface(
         onClick = onClick,
         shape = CircleShape,
-        color = bgColor,
-        border = BorderStroke(1.dp, borderColor),
+        color = CosmicPillBg,
+        border = BorderStroke(1.dp, CosmicBorder),
         modifier = Modifier
             .size(48.dp)
             .testTag(testTag)
@@ -657,8 +640,6 @@ private fun MisbahaBeadsCanvas(
     tasselBitmap: ImageBitmap,
     slideProgress: Float,
     count: Int,
-    cordColor: Color,
-    glowColor: Color,
     modifier: Modifier = Modifier
 ) {
     Canvas(modifier = modifier) {
@@ -677,14 +658,14 @@ private fun MisbahaBeadsCanvas(
             return Offset(x, y)
         }
 
-        // Draw theme-harmonized silk cord
+        // Golden silk cord
         val cordPath = Path().apply {
             moveTo(p0.x, p0.y)
             quadraticTo(p1.x, p1.y, p2.x, p2.y)
         }
         drawPath(
             path = cordPath,
-            color = cordColor.copy(alpha = 0.85f),
+            color = AntiqueGold.copy(alpha = 0.85f),
             style = Stroke(width = 7f, cap = StrokeCap.Round)
         )
 
@@ -692,7 +673,7 @@ private fun MisbahaBeadsCanvas(
         val beadSlots = 9
         val spacing = 1f / (beadSlots + 1)
 
-        // Draw tassel at top-right anchor safely below Zikr card
+        // Tassel at top-right anchor safely below Zikr card
         val tasselSize = (beadSize * 1.15f).roundToInt()
         drawImage(
             image = tasselBitmap,
@@ -703,7 +684,7 @@ private fun MisbahaBeadsCanvas(
             dstSize = IntSize(tasselSize, tasselSize)
         )
 
-        // Draw beads with active bead sliding smoothly across the central gap
+        // Beads with active bead sliding smoothly across the central gap
         for (i in 0 until beadSlots) {
             val isActiveSlidingBead = (i == 4)
             val baseT = when {
@@ -716,11 +697,10 @@ private fun MisbahaBeadsCanvas(
             val scale = if (isActiveSlidingBead) 1.08f else 0.96f
             val drawPx = (beadSize * scale).roundToInt()
 
-            // Soft palette-matched glow behind active bead
             if (isActiveSlidingBead) {
                 drawCircle(
                     brush = Brush.radialGradient(
-                        colors = listOf(glowColor.copy(alpha = 0.42f), Color.Transparent),
+                        colors = listOf(CosmicGoldHalo, Color.Transparent),
                         center = center,
                         radius = drawPx * 0.85f
                     ),

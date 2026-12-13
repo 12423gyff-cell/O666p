@@ -24,11 +24,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.NightsStay
-import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.filled.WbTwilight
@@ -59,24 +57,22 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.model.Category
 import com.example.model.QuranRepository
-import com.example.ui.theme.APP_WALLPAPERS
-import com.example.ui.theme.LocalAppPalette
-import com.example.ui.theme.LocalIsDarkTheme
+import com.example.ui.theme.AntiqueGold
+import com.example.ui.theme.DeepNavy
+import com.example.ui.theme.EmeraldLight
+import com.example.ui.theme.WarmGold
 
 @Composable
 fun CategoryListScreen(
     state: MainAppState,
     onSelectCategory: (Category) -> Unit,
     onOpenFavorites: () -> Unit,
-    onOpenWallpaperStudio: () -> Unit,
-    onSelectWallpaper: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var searchQuery by rememberSaveable { mutableStateOf("") }
-    val palette = LocalAppPalette.current
-    val isDark = LocalIsDarkTheme.current
 
     val filteredCategories = remember(state.categories, searchQuery) {
         val q = searchQuery.trim()
@@ -97,347 +93,202 @@ fun CategoryListScreen(
         state.categories.firstOrNull { it.title.contains("النوم") }
     }
 
-    WallpaperBackdrop(wallpaper = state.selectedWallpaper, modifier = modifier) {
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 112.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            // Hero Banner dynamically tinted by the active 2K Wallpaper & Palette
-            item(key = "hero_banner") {
+    LazyColumn(
+        modifier = modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .statusBarsPadding(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 112.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        // Royal Hero Banner
+        item(key = "hero_banner") {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(172.dp)
+                    .clip(RoundedCornerShape(26.dp))
+                    .background(DeepNavy)
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.bg_kaaba_lanterns_1789062289146),
+                    contentDescription = "حصن المسلم",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .height(172.dp)
-                        .clip(RoundedCornerShape(26.dp))
-                        .background(palette.surfaceDark)
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(
+                                    DeepNavy.copy(alpha = 0.28f),
+                                    DeepNavy.copy(alpha = 0.84f)
+                                )
+                            )
+                        )
+                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(18.dp),
+                    verticalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Image(
-                        painter = painterResource(id = state.selectedWallpaper.drawableRes),
-                        contentDescription = "حصن المسلم",
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(
-                                Brush.verticalGradient(
-                                    listOf(
-                                        palette.scrimTintDark.copy(alpha = 0.28f),
-                                        palette.scrimTintDark.copy(alpha = 0.78f)
-                                    )
-                                )
-                            )
-                    )
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(18.dp),
-                        verticalArrangement = Arrangement.SpaceBetween
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                        Surface(
+                            color = DeepNavy.copy(alpha = 0.65f),
+                            shape = RoundedCornerShape(50),
+                            border = BorderStroke(1.dp, AntiqueGold.copy(alpha = 0.7f))
                         ) {
-                            Surface(
-                                color = palette.surfaceDark.copy(alpha = 0.65f),
-                                shape = RoundedCornerShape(50),
-                                border = BorderStroke(1.dp, palette.accent.copy(alpha = 0.7f))
-                            ) {
-                                Text(
-                                    text = "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = palette.primaryDark,
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
+                            Text(
+                                text = "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = WarmGold,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
+                            )
+                        }
+                        Surface(
+                            onClick = onOpenFavorites,
+                            color = DeepNavy.copy(alpha = 0.65f),
+                            shape = CircleShape,
+                            border = BorderStroke(1.dp, AntiqueGold.copy(alpha = 0.6f)),
+                            modifier = Modifier
+                                .size(48.dp)
+                                .testTag("favorites_shortcut_button")
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Default.Bookmark,
+                                    contentDescription = "المفضلة",
+                                    tint = AntiqueGold
                                 )
                             }
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Surface(
-                                    onClick = onOpenWallpaperStudio,
-                                    color = palette.surfaceDark.copy(alpha = 0.65f),
-                                    shape = CircleShape,
-                                    border = BorderStroke(1.dp, palette.accent.copy(alpha = 0.55f)),
-                                    modifier = Modifier
-                                        .size(48.dp)
-                                        .testTag("home_wallpaper_shortcut")
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Icon(
-                                            imageVector = Icons.Default.Palette,
-                                            contentDescription = "الخلفيات والألوان",
-                                            tint = palette.primaryDark
-                                        )
-                                    }
-                                }
-                                Surface(
-                                    onClick = onOpenFavorites,
-                                    color = palette.surfaceDark.copy(alpha = 0.65f),
-                                    shape = CircleShape,
-                                    border = BorderStroke(1.dp, palette.accent.copy(alpha = 0.55f)),
-                                    modifier = Modifier
-                                        .size(48.dp)
-                                        .testTag("favorites_shortcut_button")
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Icon(
-                                            imageVector = Icons.Default.Bookmark,
-                                            contentDescription = "المفضلة",
-                                            tint = palette.accent
-                                        )
-                                    }
-                                }
-                            }
                         }
+                    }
 
-                        Column {
-                            Text(
-                                text = "حصن المسلم",
-                                style = MaterialTheme.typography.displaySmall,
-                                color = Color.White,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                text = "${QuranRepository.toArabicDigits(state.categories.size)} باباً من الأذكار المأثورة • ${state.selectedWallpaper.arabicName}",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = Color(0xFFE0E5EE)
-                            )
-                        }
+                    Column {
+                        Text(
+                            text = "حصن المسلم",
+                            style = MaterialTheme.typography.displaySmall,
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "${QuranRepository.toArabicDigits(state.categories.size)} باباً من الأذكار المأثورة",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Color(0xFFE0E5EE)
+                        )
                     }
                 }
             }
+        }
 
-            // Live Horizontal Wallpaper Bar (شريط الخلفيات الـ12)
-            item(key = "wallpaper_bar") {
-                Surface(
-                    shape = RoundedCornerShape(22.dp),
-                    color = if (isDark) palette.cardDark else palette.cardLight,
-                    border = BorderStroke(1.dp, palette.accent.copy(alpha = 0.38f)),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "شريط الخلفيات (${QuranRepository.toArabicDigits(APP_WALLPAPERS.size)})",
-                                style = MaterialTheme.typography.titleSmall,
-                                color = MaterialTheme.colorScheme.primary,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Surface(
-                                onClick = onOpenWallpaperStudio,
-                                shape = RoundedCornerShape(50),
-                                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
-                                border = BorderStroke(1.dp, palette.accent.copy(alpha = 0.45f)),
-                                modifier = Modifier.testTag("home_open_studio_pill")
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Palette,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(14.dp)
-                                    )
-                                    Text(
-                                        text = "الألوان والكل",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }
-                            }
-                        }
-
-                        LazyRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            contentPadding = PaddingValues(vertical = 2.dp)
-                        ) {
-                            items(APP_WALLPAPERS, key = { "bar_${it.id}" }) { wp ->
-                                val selected = state.selectedWallpaper.id == wp.id
-                                Box(
-                                    modifier = Modifier
-                                        .width(74.dp)
-                                        .height(92.dp)
-                                        .clip(RoundedCornerShape(14.dp))
-                                        .clickable { onSelectWallpaper(wp.id) }
-                                        .testTag("home_wp_bar_${wp.id}")
-                                ) {
-                                    Image(
-                                        painter = painterResource(id = wp.drawableRes),
-                                        contentDescription = wp.arabicName,
-                                        contentScale = ContentScale.Crop,
-                                        modifier = Modifier.fillMaxSize()
-                                    )
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxSize()
-                                            .background(
-                                                Brush.verticalGradient(
-                                                    listOf(Color.Transparent, Color(0xBB090D14))
-                                                )
-                                            )
-                                    )
-                                    Surface(
-                                        modifier = Modifier.fillMaxSize(),
-                                        color = Color.Transparent,
-                                        shape = RoundedCornerShape(14.dp),
-                                        border = BorderStroke(
-                                            width = if (selected) 2.2.dp else 1.dp,
-                                            color = if (selected) wp.palette.accent else Color.White.copy(alpha = 0.28f)
-                                        )
-                                    ) {}
-                                    if (selected) {
-                                        Surface(
-                                            shape = CircleShape,
-                                            color = wp.palette.accent,
-                                            modifier = Modifier
-                                                .align(Alignment.TopEnd)
-                                                .padding(5.dp)
-                                                .size(20.dp)
-                                        ) {
-                                            Box(contentAlignment = Alignment.Center) {
-                                                Icon(
-                                                    imageVector = Icons.Default.Check,
-                                                    contentDescription = "محددة",
-                                                    tint = Color(0xFF0E1117),
-                                                    modifier = Modifier.size(12.dp)
-                                                )
-                                            }
-                                        }
-                                    }
-                                    Text(
-                                        text = wp.arabicName,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = Color.White,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier
-                                            .align(Alignment.BottomCenter)
-                                            .padding(horizontal = 4.dp, vertical = 5.dp)
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Quick Daily Adhkar Chips
-            item(key = "quick_chips") {
-                LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    contentPadding = PaddingValues(vertical = 2.dp)
-                ) {
-                    morningCat?.let { cat ->
-                        item {
-                            QuickAzkarShortcut(
-                                label = "أذكار الصباح",
-                                icon = Icons.Default.WbSunny,
-                                tint = palette.accent,
-                                testTag = "quick_morning",
-                                onClick = { onSelectCategory(cat) }
-                            )
-                        }
-                    }
-                    eveningCat?.let { cat ->
-                        item {
-                            QuickAzkarShortcut(
-                                label = "أذكار المساء",
-                                icon = Icons.Default.WbTwilight,
-                                tint = MaterialTheme.colorScheme.primary,
-                                testTag = "quick_evening",
-                                onClick = { onSelectCategory(cat) }
-                            )
-                        }
-                    }
-                    sleepCat?.let { cat ->
-                        item {
-                            QuickAzkarShortcut(
-                                label = "أذكار النوم",
-                                icon = Icons.Default.NightsStay,
-                                tint = MaterialTheme.colorScheme.secondary,
-                                testTag = "quick_sleep",
-                                onClick = { onSelectCategory(cat) }
-                            )
-                        }
-                    }
+        // Quick Daily Adhkar Chips
+        item(key = "quick_chips") {
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PaddingValues(vertical = 2.dp)
+            ) {
+                morningCat?.let { cat ->
                     item {
                         QuickAzkarShortcut(
-                            label = "المفضلة (${QuranRepository.toArabicDigits(state.favoriteIds.size)})",
-                            icon = Icons.Default.Bookmark,
-                            tint = palette.accent,
-                            testTag = "quick_favorites",
-                            onClick = onOpenFavorites
+                            label = "أذكار الصباح",
+                            icon = Icons.Default.WbSunny,
+                            tint = AntiqueGold,
+                            testTag = "quick_morning",
+                            onClick = { onSelectCategory(cat) }
                         )
                     }
                 }
-            }
-
-            // Search Field harmonized with active wallpaper palette
-            item(key = "search_box") {
-                OutlinedTextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("azkar_search_input"),
-                    placeholder = {
-                        Text(
-                            text = "ابحث عن قسم أو ذكر معين...",
-                            style = MaterialTheme.typography.bodyMedium
+                eveningCat?.let { cat ->
+                    item {
+                        QuickAzkarShortcut(
+                            label = "أذكار المساء",
+                            icon = Icons.Default.WbTwilight,
+                            tint = MaterialTheme.colorScheme.primary,
+                            testTag = "quick_evening",
+                            onClick = { onSelectCategory(cat) }
                         )
-                    },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Default.Search,
-                            contentDescription = "بحث",
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    },
-                    trailingIcon = {
-                        if (searchQuery.isNotEmpty()) {
-                            IconButton(onClick = { searchQuery = "" }) {
-                                Icon(Icons.Default.Close, contentDescription = "مسح البحث")
-                            }
-                        }
-                    },
-                    singleLine = true,
-                    shape = RoundedCornerShape(18.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                        focusedContainerColor = if (isDark) palette.cardDark else palette.cardLight,
-                        unfocusedContainerColor = if (isDark) palette.cardDark else palette.cardLight
-                    )
-                )
-            }
-
-            // Category Rows
-            items(filteredCategories, key = { it.id }) { category ->
-                val completedCount = category.azkar.count { z ->
-                    (state.progressMap[z.id] ?: 0) >= z.count
+                    }
                 }
-                val isAllDone = category.azkar.isNotEmpty() && completedCount == category.azkar.size
-                CategoryRowCard(
-                    category = category,
-                    completedCount = completedCount,
-                    isAllDone = isAllDone,
-                    onClick = { onSelectCategory(category) }
-                )
+                sleepCat?.let { cat ->
+                    item {
+                        QuickAzkarShortcut(
+                            label = "أذكار النوم",
+                            icon = Icons.Default.NightsStay,
+                            tint = EmeraldLight,
+                            testTag = "quick_sleep",
+                            onClick = { onSelectCategory(cat) }
+                        )
+                    }
+                }
+                item {
+                    QuickAzkarShortcut(
+                        label = "المفضلة (${QuranRepository.toArabicDigits(state.favoriteIds.size)})",
+                        icon = Icons.Default.Bookmark,
+                        tint = AntiqueGold,
+                        testTag = "quick_favorites",
+                        onClick = onOpenFavorites
+                    )
+                }
             }
+        }
+
+        // Search Field
+        item(key = "search_box") {
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("azkar_search_input"),
+                placeholder = {
+                    Text(
+                        text = "ابحث عن قسم أو ذكر معين...",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Search,
+                        contentDescription = "بحث",
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                },
+                trailingIcon = {
+                    if (searchQuery.isNotEmpty()) {
+                        IconButton(onClick = { searchQuery = "" }) {
+                            Icon(Icons.Default.Close, contentDescription = "مسح البحث")
+                        }
+                    }
+                },
+                singleLine = true,
+                shape = RoundedCornerShape(18.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+            )
+        }
+
+        // Category Rows
+        items(filteredCategories, key = { it.id }) { category ->
+            val completedCount = category.azkar.count { z ->
+                (state.progressMap[z.id] ?: 0) >= z.count
+            }
+            val isAllDone = category.azkar.isNotEmpty() && completedCount == category.azkar.size
+            CategoryRowCard(
+                category = category,
+                completedCount = completedCount,
+                isAllDone = isAllDone,
+                onClick = { onSelectCategory(category) }
+            )
         }
     }
 }
@@ -450,12 +301,10 @@ private fun QuickAzkarShortcut(
     testTag: String,
     onClick: () -> Unit
 ) {
-    val palette = LocalAppPalette.current
-    val isDark = LocalIsDarkTheme.current
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(16.dp),
-        color = if (isDark) palette.cardDark else palette.cardLight,
+        color = MaterialTheme.colorScheme.surfaceVariant,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         modifier = Modifier
             .height(48.dp)
@@ -488,8 +337,6 @@ private fun CategoryRowCard(
     isAllDone: Boolean,
     onClick: () -> Unit
 ) {
-    val palette = LocalAppPalette.current
-    val isDark = LocalIsDarkTheme.current
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -497,12 +344,11 @@ private fun CategoryRowCard(
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (isDark) palette.cardDark else palette.cardLight
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
         ),
         border = BorderStroke(
             width = 1.dp,
-            color = if (isAllDone) MaterialTheme.colorScheme.secondary
-            else MaterialTheme.colorScheme.outlineVariant
+            color = if (isAllDone) EmeraldLight else MaterialTheme.colorScheme.outlineVariant
         )
     ) {
         Row(
@@ -525,7 +371,7 @@ private fun CategoryRowCard(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(palette.scrimTintDark.copy(alpha = 0.45f)),
+                        .background(DeepNavy.copy(alpha = 0.45f)),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -562,7 +408,7 @@ private fun CategoryRowCard(
                 Icon(
                     imageVector = Icons.Default.CheckCircle,
                     contentDescription = "مكتمل",
-                    tint = MaterialTheme.colorScheme.secondary,
+                    tint = EmeraldLight,
                     modifier = Modifier.size(26.dp)
                 )
             }

@@ -16,23 +16,14 @@ class SettingsManager(context: Context) {
         get() = prefs.getString("theme_mode", "dark") ?: "dark"
         set(value) = prefs.edit().putString("theme_mode", value).apply()
 
-    var selectedWallpaperId: String
-        get() = prefs.getString("wallpaper_id_v3", "wp_01_kaaba") ?: "wp_01_kaaba"
-        set(value) = prefs.edit().putString("wallpaper_id_v3", value).apply()
-
-    // "auto" means palette automatically tracks the selected wallpaper; otherwise a specific palette id
-    var selectedPaletteId: String
-        get() = prefs.getString("palette_id_v3", "auto") ?: "auto"
-        set(value) = prefs.edit().putString("palette_id_v3", value).apply()
-
     var colorHarmonyId: String
         get() = prefs.getString("color_harmony", AppColorHarmony.ROYAL_NAVY_GOLD.id)
             ?: AppColorHarmony.ROYAL_NAVY_GOLD.id
         set(value) = prefs.edit().putString("color_harmony", value).apply()
 
     var fontOptionId: String
-        get() = prefs.getString("font_option_v3", AppFontOption.VESTERBRO.id) ?: AppFontOption.VESTERBRO.id
-        set(value) = prefs.edit().putString("font_option_v3", value).apply()
+        get() = prefs.getString("font_option_v4", AppFontOption.UTHMANI.id) ?: AppFontOption.UTHMANI.id
+        set(value) = prefs.edit().putString("font_option_v4", value).apply()
 
     var fontSizeSp: Float
         get() = prefs.getFloat("font_size_sp", 22f)
