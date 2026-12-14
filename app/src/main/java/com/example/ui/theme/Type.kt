@@ -8,36 +8,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.example.R
 
-enum class AppFontOption(
-    val id: String,
-    val arabicName: String,
-    val previewSample: String
-) {
-    UTHMANI("uthmani", "الخط العثماني (الافتراضي)", "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ"),
-    AMIRI("amiri", "أميري الأصيل", "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ"),
-    KHALID_ART("khalid_art", "خالد آرت", "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ");
-
-    companion object {
-        fun fromId(id: String): AppFontOption = entries.firstOrNull { it.id == id } ?: UTHMANI
-    }
-}
-
-val QuranUthmaniFontFamily = FontFamily(
-    Font(R.font.quran_font, FontWeight.Light),
-    Font(R.font.quran_font, FontWeight.Normal),
-    Font(R.font.quran_font, FontWeight.Medium),
-    Font(R.font.quran_font, FontWeight.SemiBold),
-    Font(R.font.quran_font, FontWeight.Bold),
-    Font(R.font.quran_font, FontWeight.ExtraBold)
-)
-
-val AmiriFontFamily = FontFamily(
-    Font(R.font.amiri_regular, FontWeight.Normal),
-    Font(R.font.amiri_regular, FontWeight.Medium),
-    Font(R.font.amiri_bold, FontWeight.SemiBold),
-    Font(R.font.amiri_bold, FontWeight.Bold)
-)
-
+/**
+ * Unified Arabic calligraphy font (Khalid Art Bold) applied consistently across
+ * the entire app: Quranic verses, Azkar, Hadiths, category titles, Settings,
+ * navigation chrome, Prayer Times, Alarms, and Tasbeeh.
+ */
 val KhalidArtFontFamily = FontFamily(
     Font(R.font.khalid_art_bold, FontWeight.Normal),
     Font(R.font.khalid_art_bold, FontWeight.Medium),
@@ -45,104 +20,121 @@ val KhalidArtFontFamily = FontFamily(
     Font(R.font.khalid_art_bold, FontWeight.Bold)
 )
 
-fun resolveFontPair(option: AppFontOption): Pair<FontFamily, FontFamily> = when (option) {
-    AppFontOption.UTHMANI -> QuranUthmaniFontFamily to QuranUthmaniFontFamily
-    AppFontOption.AMIRI -> AmiriFontFamily to AmiriFontFamily
-    AppFontOption.KHALID_ART -> KhalidArtFontFamily to AmiriFontFamily
-}
+// All legacy aliases point to the unified KhalidArtFontFamily so every screen shares one cohesive calligraphy font.
+val BushraFontFamily = KhalidArtFontFamily
+val AppFontFamily = KhalidArtFontFamily
+val QuranFontFamily = KhalidArtFontFamily
+val HadithFontFamily = KhalidArtFontFamily
+val AmiriFontFamily = KhalidArtFontFamily
+val ArefRuqaaFontFamily = KhalidArtFontFamily
+val CairoFontFamily = KhalidArtFontFamily
 
-fun buildAppTypography(option: AppFontOption): Typography {
-    val (displayFamily, bodyFamily) = resolveFontPair(option)
-    return Typography(
-        displayLarge = TextStyle(
-            fontFamily = displayFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 38.sp,
-            lineHeight = 52.sp
-        ),
-        displayMedium = TextStyle(
-            fontFamily = displayFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 30.sp,
-            lineHeight = 42.sp
-        ),
-        displaySmall = TextStyle(
-            fontFamily = displayFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 25.sp,
-            lineHeight = 36.sp
-        ),
-        headlineLarge = TextStyle(
-            fontFamily = displayFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 23.sp,
-            lineHeight = 34.sp
-        ),
-        headlineMedium = TextStyle(
-            fontFamily = displayFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 20.sp,
-            lineHeight = 31.sp
-        ),
-        headlineSmall = TextStyle(
-            fontFamily = displayFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 18.sp,
-            lineHeight = 29.sp
-        ),
-        titleLarge = TextStyle(
-            fontFamily = displayFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 19.sp,
-            lineHeight = 29.sp
-        ),
-        titleMedium = TextStyle(
-            fontFamily = displayFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 16.sp,
-            lineHeight = 25.sp
-        ),
-        titleSmall = TextStyle(
-            fontFamily = bodyFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = 14.sp,
-            lineHeight = 22.sp
-        ),
-        bodyLarge = TextStyle(
-            fontFamily = bodyFamily,
-            fontWeight = FontWeight.Normal,
-            fontSize = 18.sp,
-            lineHeight = 33.sp
-        ),
-        bodyMedium = TextStyle(
-            fontFamily = bodyFamily,
-            fontWeight = FontWeight.Normal,
-            fontSize = 15.sp,
-            lineHeight = 26.sp
-        ),
-        bodySmall = TextStyle(
-            fontFamily = bodyFamily,
-            fontWeight = FontWeight.Normal,
-            fontSize = 13.sp,
-            lineHeight = 21.sp
-        ),
-        labelLarge = TextStyle(
-            fontFamily = bodyFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 14.sp,
-            lineHeight = 21.sp
-        ),
-        labelMedium = TextStyle(
-            fontFamily = bodyFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = 12.sp,
-            lineHeight = 18.sp
-        ),
-        labelSmall = TextStyle(
-            fontFamily = bodyFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = 11.sp,
-            lineHeight = 16.sp
-        )
+// Full Material 3 Typography scale powered by KhalidArtFontFamily — tuned for crisp Arabic legibility
+// and automatically scaled globally by textSizeMultiplier in MyApplicationTheme.
+val Typography = Typography(
+    displayLarge = TextStyle(
+        fontFamily = KhalidArtFontFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 36.sp,
+        lineHeight = 52.sp,
+        letterSpacing = 0.sp
+    ),
+    displayMedium = TextStyle(
+        fontFamily = KhalidArtFontFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 32.sp,
+        lineHeight = 46.sp,
+        letterSpacing = 0.sp
+    ),
+    displaySmall = TextStyle(
+        fontFamily = KhalidArtFontFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 28.sp,
+        lineHeight = 40.sp,
+        letterSpacing = 0.sp
+    ),
+    headlineLarge = TextStyle(
+        fontFamily = KhalidArtFontFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 28.sp,
+        lineHeight = 42.sp,
+        letterSpacing = 0.sp
+    ),
+    headlineMedium = TextStyle(
+        fontFamily = KhalidArtFontFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 24.sp,
+        lineHeight = 38.sp,
+        letterSpacing = 0.sp
+    ),
+    headlineSmall = TextStyle(
+        fontFamily = KhalidArtFontFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 22.sp,
+        lineHeight = 34.sp,
+        letterSpacing = 0.sp
+    ),
+    titleLarge = TextStyle(
+        fontFamily = KhalidArtFontFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 22.sp,
+        lineHeight = 34.sp,
+        letterSpacing = 0.sp
+    ),
+    titleMedium = TextStyle(
+        fontFamily = KhalidArtFontFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 19.sp,
+        lineHeight = 30.sp,
+        letterSpacing = 0.sp
+    ),
+    titleSmall = TextStyle(
+        fontFamily = KhalidArtFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 17.sp,
+        lineHeight = 26.sp,
+        letterSpacing = 0.sp
+    ),
+    bodyLarge = TextStyle(
+        fontFamily = KhalidArtFontFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 18.sp,
+        lineHeight = 30.sp,
+        letterSpacing = 0.sp
+    ),
+    bodyMedium = TextStyle(
+        fontFamily = KhalidArtFontFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 16.sp,
+        lineHeight = 26.sp,
+        letterSpacing = 0.sp
+    ),
+    bodySmall = TextStyle(
+        fontFamily = KhalidArtFontFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 15.sp,
+        lineHeight = 24.sp,
+        letterSpacing = 0.sp
+    ),
+    labelLarge = TextStyle(
+        fontFamily = KhalidArtFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 16.sp,
+        lineHeight = 24.sp,
+        letterSpacing = 0.sp
+    ),
+    labelMedium = TextStyle(
+        fontFamily = KhalidArtFontFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 14.5.sp,
+        lineHeight = 22.sp,
+        letterSpacing = 0.sp
+    ),
+    labelSmall = TextStyle(
+        fontFamily = KhalidArtFontFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 13.5.sp,
+        lineHeight = 20.sp,
+        letterSpacing = 0.sp
     )
-}
+)
